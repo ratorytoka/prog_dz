@@ -12,4 +12,3 @@
 - [Запрос и ответы API](docs/openapi.yaml)
 - [Пояснение к схемам](docs/rationale.md)
 
-[Все три схемы в PDF](Webinar_3_Diagrams_BW.pdf)
