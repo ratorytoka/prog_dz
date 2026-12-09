@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: Сервис отзывов
+  version: 1.0.0
+
+paths:
+  /reviews:
+    post:
+      summary: Принять отзыв
+      operationId: submitReview
+      description: >
+        Отзывы на 1–2 звезды ставятся в очередь, на 3–5 — пропускаются.
+        Повтор того же отзыва возвращает текущий статус.
+        Другой текст или оценка с тем же ID дают ошибку 400.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+            example: {id: review-42, text: Товар не доставили., rating: 2}
+      responses:
+        '200':
+          description: Текущий статус отзыва
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+              example: {id: review-42, status: pending}
+        '400':
+          description: Неверный запрос или конфликт ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Ошибка сервиса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    ReviewId:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: '^[A-Za-z0-9_-]+$'
+
+    Review:
+      type: object
+      additionalProperties: false
+      required: [id, text, rating]
+      properties:
+        id:
+          $ref: '#/components/schemas/ReviewId'
+        text: {type: string, minLength: 1, maxLength: 4000}
+        rating: {type: integer, minimum: 1, maximum: 5}
+
+    Result:
+      type: object
+      additionalProperties: false
+      required: [id, status]
+      properties:
+        id:
+          $ref: '#/components/schemas/ReviewId'
+        status:
+          type: string
+          enum: [pending, delivered, ignored]
+          description: 'pending — в очереди, delivered — доставлен, ignored — пропущен'
+
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [invalid_review, id_conflict, internal_error]
+        message:
+          type: string
